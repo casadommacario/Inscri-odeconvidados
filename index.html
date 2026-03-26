@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscrição - Campeonato 2026</title>
+    <style>
+        :root { --primary-red: #ff4b2b; --secondary-yellow: #ffb400; --bg-dark: #0a0a0a; --card-dark: #1a1a1a; --text-light: #ffffff; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-dark); background-image: radial-gradient(circle at 50% 50%, #2b0a0a 0%, #0a0a0a 100%); color: var(--text-light); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { background-color: var(--card-dark); padding: 2.5rem; border-radius: 20px; border: 2px solid var(--primary-red); box-shadow: 0 0 20px rgba(255, 75, 43, 0.3); width: 100%; max-width: 450px; position: relative; }
+        h2 { text-align: center; text-transform: uppercase; background: linear-gradient(to right, var(--primary-red), var(--secondary-yellow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.8rem; margin-bottom: 20px; }
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 10px; background: #333; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+        .tab-btn.active { background: var(--primary-red); font-weight: bold; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; color: var(--secondary-yellow); }
+        input, select { width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #333; background-color: #000; color: white; box-sizing: border-box; }
+        input[type="file"] { padding: 0.5rem; font-size: 0.8rem; }
+        button.action-btn { width: 100%; padding: 1.2rem; background: linear-gradient(45deg, var(--primary-red), var(--secondary-yellow)); color: #000; border: none; border-radius: 8px; font-weight: 900; text-transform: uppercase; cursor: pointer; letter-spacing: 1px; margin-top: 10px; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        /* Avisos */
+        .alert-duplicidade { background: rgba(255, 75, 43, 0.15); border: 1px solid var(--primary-red); color: #ffcccc; font-size: 0.8rem; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; }
+        .alert-rg { font-size: 0.75rem; color: #aaa; margin-bottom: 10px; background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid var(--secondary-yellow); }
+
+        /* Área de Mensagens e Resultado */
+        .result-box { display: none; text-align: center; margin-top: 20px; padding: 20px; background: #000; border: 1px dashed var(--secondary-yellow); border-radius: 10px; }
+        .protocolo-numero { font-size: 1.8rem; font-weight: 900; color: var(--secondary-yellow); display: block; margin: 10px 0; border: 1px solid #333; padding: 10px; background: #111; border-radius: 8px;}
+        
+        .regras-box { text-align: left; background: #1a1a1a; padding: 15px; margin-top: 15px; border-radius: 8px; border: 1px solid #333; }
+        .regras-box ul { padding-left: 20px; margin: 5px 0; }
+        .regras-box li { font-size: 0.85rem; color: #ddd; margin-bottom: 5px; }
+
+        .status-badge { display: inline-block; padding: 5px 10px; background: #333; border-radius: 4px; margin-top: 10px; font-weight: bold; }
+        .status-ok { color: #4caf50; border: 1px solid #4caf50; }
+        .status-warn { color: #ff9800; border: 1px solid #ff9800; }
+        .status-wait { color: #2196f3; border: 1px solid #2196f3; }
+        #areaConsulta { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tab-buttons">
+        <button class="tab-btn active" onclick="mudarTab('cadastro')">Nova Inscrição</button>
+        <button class="tab-btn" onclick="mudarTab('consulta')">Consultar Status</button>
+    </div>
+
+    <div id="areaCadastro">
+        <h2>🏆 INÍCIO 2026</h2>
+        
+        <div class="alert-duplicidade">
+            ⚠️ <strong>ATENÇÃO:</strong> Não faça o cadastro duas vezes!<br>
+            Cadastros duplicados serão invalidados e você perderá o direito de participar.
+        </div>
+
+        <form id="registrationForm">
+            <div class="form-group"><label>Nome do Player</label><input type="text" id="nome" required placeholder="Nome completo"></div>
+            <div class="form-group"><label>Curso</label><input type="text" id="curso" required placeholder="Ex: Informática"></div>
+            <div class="form-group"><label>Turno</label><select id="periodo" required><option value="">Selecione...</option><option value="Tarde">Tarde</option><option value="Noite">Noite</option></select></div>
+            <div class="form-group"><label>Educador Responsável</label><input type="text" id="educador" required placeholder="Nome do professor"></div>
+            
+            <div class="alert-rg">
+                📸 O RG deve ser do próprio convidado e conter FOTO nítida.
+            </div>
+            
+            <div class="form-group"><label>RG (Frente)</label><input type="file" id="rgFrente" accept="image/*" required></div>
+            <div class="form-group"><label>RG (Verso)</label><input type="file" id="rgVerso" accept="image/*" required></div>
+            
+            <button type="submit" id="btnSubmit" class="action-btn">Garantir vaga</button>
+        </form>
+
+        <div id="resultadoCadastro" class="result-box">
+            <h3 style="color: var(--secondary-yellow);">✅ Solicitação Enviada!</h3>
+            <p style="font-size: 0.9rem;">Este é o seu número de protocolo:</p>
+            <span class="protocolo-numero" id="numeroProtocolo"></span>
+            
+            <div class="regras-box">
+                <strong style="color: var(--primary-red);">🛑 LEIA COM ATENÇÃO:</strong>
+                <ul>
+                    <li>Use este número na aba <strong>"Consultar Status"</strong>.</li>
+                    <li>Sua entrada só será permitida se o status estiver <strong>"Aprovado"</strong>.</li>
+                    <li><strong>Não venha jogar</strong> sem antes consultar e ter a aprovação confirmada.</li>
+                </ul>
+            </div>
+            
+            <button onclick="window.location.reload()" style="background:none; border:1px solid #555; color:#aaa; padding:10px; cursor:pointer; width:100%; margin-top:15px; border-radius:5px;">Fazer outra inscrição</button>
+        </div>
+    </div>
+
+    <div id="areaConsulta">
+        <h2>🔍 STATUS</h2>
+        <div class="form-group"><input type="text" id="inputProtocolo" placeholder="Ex: CAM26-XXXX"></div>
+        <button onclick="verificarStatus()" id="btnConsulta" class="action-btn">Verificar</button>
+        <div id="resultadoConsulta" class="result-box" style="display:none;">
+            <p>Situação:</p><span id="statusTexto" class="status-badge status-wait">...</span><p id="mensagemExtra" style="font-size:0.8rem; margin-top:10px;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ⚠️ MANTIDA SUA URL CORRETA ⚠️
+    const APP_URL = "https://script.google.com/macros/s/AKfycbw-Lk5223Dn4ZwvxkPHf6p8K0Z285nZ6znBDq3Mzn2omFfs_m11cglDt2ImPYzkIPKGmw/exec";
+
+    function mudarTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('areaCadastro').style.display = 'none';
+        document.getElementById('areaConsulta').style.display = 'none';
+        if(tab === 'cadastro') {
+            document.querySelector('.tab-buttons button:nth-child(1)').classList.add('active');
+            document.getElementById('areaCadastro').style.display = 'block';
+            document.getElementById('registrationForm').style.display = 'block';
+            document.getElementById('resultadoCadastro').style.display = 'none';
+        } else {
+            document.querySelector('.tab-buttons button:nth-child(2)').classList.add('active');
+            document.getElementById('areaConsulta').style.display = 'block';
+        }
+    }
+
+    const comprimirImagem = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 800; 
+                const scaleSize = MAX_WIDTH / img.width;
+                if (scaleSize < 1) canvas.width = MAX_WIDTH, canvas.height = img.height * scaleSize;
+                else canvas.width = img.width, canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve({ base64: canvas.toDataURL('image/jpeg', 0.6).split(',')[1], type: 'image/jpeg', name: file.name });
+            };
+        };
+        reader.onerror = error => reject(error);
+    });
+
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btnSubmit');
+        const originalText = btn.innerText;
+        btn.innerText = "Enviando para análise...";
+        btn.disabled = true;
+
+        const protocolo = "CAM26-" + Math.random().toString(36).substr(2, 4).toUpperCase();
+        
+        try {
+            const imgFrente = await comprimirImagem(document.getElementById('rgFrente').files[0]);
+            const imgVerso = await comprimirImagem(document.getElementById('rgVerso').files[0]);
+
+            const dados = {
+                protocolo: protocolo,
+                nome: document.getElementById('nome').value.trim(),
+                curso: document.getElementById('curso').value,
+                periodo: document.getElementById('periodo').value,
+                educador: document.getElementById('educador').value,
+                rgFrente: imgFrente,
+                rgVerso: imgVerso
+            };
+
+            const response = await fetch(APP_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(dados)
+            });
+
+            const textoResposta = await response.text();
+
+            if (textoResposta.includes("SUCESSO")) {
+                document.getElementById('registrationForm').style.display = 'none';
+                document.getElementById('resultadoCadastro').style.display = 'block';
+                document.getElementById('numeroProtocolo').innerText = protocolo;
+                // Rola a tela para o topo para ver a mensagem
+                window.scrollTo(0,0);
+            } else {
+                alert("ERRO NO GOOGLE: " + textoResposta);
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+
+        } catch (err) {
+            alert("ERRO DE CONEXÃO: " + err);
+            console.error(err);
+            btn.disabled = false;
+            btn.innerText = originalText;
+        }
+    });
+
+    async function verificarStatus() {
+        const protocolo = document.getElementById('inputProtocolo').value.trim();
+        if(!protocolo) return alert("Digite o protocolo");
+        
+        const btn = document.getElementById('btnConsulta');
+        btn.innerText = "Buscando...";
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${APP_URL}?protocolo=${protocolo}`);
+            const status = await response.text();
+            
+            document.getElementById('resultadoConsulta').style.display = 'block';
+            const statusTxt = document.getElementById('statusTexto');
+            const msgExtra = document.getElementById('mensagemExtra');
+            
+            statusTxt.innerText = status;
+            statusTxt.className = 'status-badge';
+            
+            if(status.includes("Aprovado")) { 
+                statusTxt.classList.add('status-ok'); 
+                msgExtra.innerText = "✅ Tudo certo! Bom jogo."; 
+            }
+            else if (status.includes("Responsável") || status.includes("Menor")) { 
+                statusTxt.classList.add('status-warn'); 
+                msgExtra.innerText = "⚠️ Necessário comparecer com responsável."; 
+            }
+            else if (status.includes("Erro") || status.includes("Não")) { 
+                statusTxt.classList.add('status-warn'); 
+                msgExtra.innerText = "❌ Protocolo não encontrado."; 
+            }
+            else { 
+                statusTxt.classList.add('status-wait'); 
+                msgExtra.innerText = "⏳ Aguardando análise da organização."; 
+            }
+            
+        } catch (err) { alert("Erro na consulta."); }
+        
+        btn.innerText = "Verificar";
+        btn.disabled = false;
+    }
+</script>
+
+</body>
+</html>
